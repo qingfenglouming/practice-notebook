@@ -1,0 +1,8 @@
+node_modules/
+*.log
+.DS_Store
+submission/detail.zip
+submission/public-source-paths.json
+submission/publish-params.json
+submission/sts-creds.*
+submission/*.tmp

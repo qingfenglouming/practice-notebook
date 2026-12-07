@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="离线记录实践时限、费用核对、构建证据和积分明细。">
+  <title>实践小账本</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="core.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="实践小账本首页">
+        <span class="brand-mark" aria-hidden="true">练</span>
+        <span><strong>实践小账本</strong><small>Practice notebook</small></span>
+      </a>
+      <div class="local-pill"><span class="pulse"></span>只在此设备保存</div>
+    </header>
+
+    <main id="top">
+      <section class="intro">
+        <div>
+          <p class="eyebrow">PRACTICE / VERIFY / RECORD</p>
+          <h1>把实践过程，<em>记清楚。</em></h1>
+          <p class="intro-copy">手动核对费用和环境时限；构建结果与平台积分分开记录。这里不会登录平台、创建资源或领取积分。</p>
+        </div>
+        <div class="intro-actions">
+          <button class="button button-quiet" id="demoButton" type="button">载入演示记录</button>
+          <button class="button button-primary" id="exportButton" type="button">导出匿名报告 <span aria-hidden="true">↗</span></button>
+        </div>
+      </section>
+
+      <section class="notice" aria-label="本地数据说明">
+        <span class="notice-icon" aria-hidden="true">i</span>
+        <p>数据仅保存在浏览器本地存储中。不要填写账号、密码、密钥、Cookie、OAuth token 或带签名链接。导出报告会移除名称和自由文本。</p>
+      </section>
+
+      <section class="summary-grid" aria-label="记录概览">
+        <article class="summary-card summary-highlight">
+          <div class="summary-top"><span class="summary-label">活动中的环境</span><span class="summary-icon" aria-hidden="true">◷</span></div>
+          <strong id="activeTimer" class="summary-value">暂无计时</strong>
+          <span id="activeTimerNote" class="summary-note">开始时间和时长均由你填写</span>
+        </article>
+        <article class="summary-card">
+          <div class="summary-top"><span class="summary-label">今日确认积分</span><span class="summary-icon icon-green" aria-hidden="true">＋</span></div>
+          <strong id="creditTotal" class="summary-value">0</strong>
+          <span class="summary-note">按入账日期汇总已记录的明细</span>
+        </article>
+        <article class="summary-card">
+          <div class="summary-top"><span class="summary-label">等待核实</span><span class="summary-icon icon-amber" aria-hidden="true">!</span></div>
+          <strong id="pendingTotal" class="summary-value">0</strong>
+          <span class="summary-note">动作和积分状态分别计算</span>
+        </article>
+        <article class="summary-card">
+          <div class="summary-top"><span class="summary-label">实践记录</span><span class="summary-icon" aria-hidden="true">▤</span></div>
+          <strong id="recordTotal" class="summary-value">0</strong>
+          <span class="summary-note">含演示记录，不含外部账本</span>
+        </article>
+      </section>
+
+      <div class="workspace">
+        <section class="form-panel panel" aria-labelledby="formTitle">
+          <div class="panel-heading">
+            <div><p class="eyebrow">NEW ENTRY</p><h2 id="formTitle">记录一次实践</h2></div>
+            <span class="step-badge">01 <span>/ 03</span></span>
+          </div>
+          <form id="entryForm" novalidate>
+            <input type="hidden" id="recordId">
+            <label class="field"><span>案例名称 <b>必填</b></span><input id="caseName" maxlength="120" placeholder="例如：离线数独案例" required autocomplete="off"></label>
+            <div class="field-row">
+              <label class="field"><span>任务名称</span><input id="taskName" maxlength="100" value="实践记录" required autocomplete="off"></label>
+              <label class="field"><span>目标对象 <b>去重用</b></span><input id="objectKey" maxlength="160" placeholder="例如：项目名或仓库名" required autocomplete="off"></label>
+            </div>
+            <div class="field-row period-row">
+              <label class="field"><span>任务周期</span><select id="periodType"><option value="daily">每日</option><option value="weekly">每周</option><option value="monthly">每月</option><option value="once">一次性</option></select></label>
+              <label class="field"><span>平台周期 <b id="periodHint">按日期生成</b></span><input id="periodValue" autocomplete="off"></label>
+            </div>
+
+            <div class="section-divider"><span>01</span><strong>费用与环境时限</strong><small>手动核对</small></div>
+            <div class="field-row">
+              <label class="field"><span>列表标价（元）</span><input id="listPrice" inputmode="decimal" placeholder="未知留空"></label>
+              <label class="field"><span>详情页价格（元）</span><input id="detailPrice" inputmode="decimal" placeholder="未知留空"></label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>第三方 API 费用</span><select id="thirdParty"><option value="unknown">未知，待核对</option><option value="free">确认免费</option><option value="paid">需要付费</option></select></label>
+              <label class="field"><span>自动续费</span><select id="renewal"><option value="unknown">未知，待核对</option><option value="no">确认没有</option><option value="yes">有续费</option></select></label>
+            </div>
+            <label class="check-row"><input id="feesChecked" type="checkbox"><span>我已查看案例详情、用量说明和续费提示</span></label>
+            <div id="feeStatus" class="fee-callout fee-unknown">费用尚未核实。筛选标签不代表案例和第三方 API 均免费。</div>
+            <div class="field-row">
+              <label class="field"><span>环境启动时间 <b>设备本地时区</b></span><input id="startAt" type="datetime-local"></label>
+              <label class="field"><span>预计可用时长（分钟）</span><input id="durationMinutes" type="number" min="1" max="43200" value="180"></label>
+            </div>
+            <div id="deadlineHint" class="deadline-hint">记录启动时间后显示到期倒计时；提醒仅在页面打开时显示。</div>
+
+            <div class="section-divider"><span>02</span><strong>动作与构建证据</strong><small>不代表积分</small></div>
+            <div class="field-row">
+              <label class="field"><span>动作状态</span><select id="actionStatus"><option value="not_started">未开始</option><option value="in_progress">进行中</option><option value="completed">已完成</option><option value="failed">失败</option><option value="pending_check">待核实</option></select></label>
+              <label class="field"><span>构建状态</span><select id="buildStatus"><option value="not_started">未构建</option><option value="success">构建成功</option><option value="failed">构建失败</option></select></label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>构建退出码</span><input id="exitCode" type="number" step="1" placeholder="成功应为 0"></label>
+              <label class="field"><span>产物摘要</span><input id="artifact" maxlength="160" placeholder="例如：未签名的 debug 包"></label>
+            </div>
+            <label class="field"><span>动作证据摘要</span><textarea id="actionNotes" rows="2" maxlength="1200" placeholder="记录实际做了什么、看到什么。不要粘贴凭证、网址或完整日志。"></textarea></label>
+
+            <div class="section-divider"><span>03</span><strong>积分明细证据</strong><small>单独核账</small></div>
+            <div class="field-row">
+              <label class="field"><span>入账状态</span><select id="creditStatus"><option value="pending">等待入账</option><option value="unknown">尚未核实</option><option value="credited">已确认入账</option><option value="not_credited">未入账</option></select></label>
+              <label class="field"><span>积分数</span><input id="creditPoints" type="number" min="1" step="1" placeholder="仅填正向明细"></label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>平台入账日期</span><input id="creditDate" type="date"></label>
+              <label class="field"><span>明细摘要</span><input id="creditNote" maxlength="600" placeholder="例如：实践任务 +100"></label>
+            </div>
+            <div class="form-actions">
+              <button class="button button-primary button-wide" type="submit" id="saveButton">保存到本机 <span aria-hidden="true">→</span></button>
+              <button class="button button-quiet" type="button" id="resetButton">清空表单</button>
+            </div>
+            <p class="form-footnote">保存同一任务、周期和目标时会阻止重复记录，优先编辑原记录。</p>
+          </form>
+        </section>
+
+        <section class="records-panel" aria-labelledby="recordsTitle">
+          <div class="records-header">
+            <div><p class="eyebrow">LOCAL HISTORY</p><h2 id="recordsTitle">实践记录</h2></div>
+            <label class="search-box"><span class="sr-only">筛选记录</span><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="筛选记录" autocomplete="off"></label>
+          </div>
+          <div id="storageWarning" class="storage-warning" hidden></div>
+          <div id="emptyState" class="empty-state">
+            <div class="empty-illustration" aria-hidden="true"><span>＋</span><i></i></div>
+            <h3>还没有实践记录</h3>
+            <p>添加一条记录，或载入演示数据看看费用核对、到期倒计时和证据分账。</p>
+            <button class="text-button" id="emptyDemoButton" type="button">载入虚构演示数据 <span aria-hidden="true">→</span></button>
+          </div>
+          <div id="recordList" class="record-list" aria-live="polite"></div>
+          <div class="records-footer"><span id="filteredCount">0 条记录</span><button class="text-button danger-link" id="clearAllButton" type="button">清空本机记录</button></div>
+        </section>
+      </div>
+
+      <footer class="footer"><span>实践小账本 · 纯本地工具</span><span>不连接华为云或第三方服务</span></footer>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="confirmDialog" class="confirm-dialog">
+    <form method="dialog"><p id="confirmMessage">确定要删除这条记录吗？</p><div class="dialog-actions"><button class="button button-quiet" value="cancel">取消</button><button class="button button-danger" value="confirm">确认</button></div></form>
+  </dialog>
+</body>
+</html>

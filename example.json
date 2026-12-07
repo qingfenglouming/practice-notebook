@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "records": [
+    {
+      "id": "demo-window",
+      "demo": true,
+      "caseName": "虚构案例 Alpha",
+      "taskName": "实践记录",
+      "objectKey": "demo-alpha",
+      "periodType": "daily",
+      "periodValue": "2026-12-07",
+      "startAt": "2026-12-07T09:55:00.000Z",
+      "durationMinutes": 180,
+      "fees": {
+        "listPrice": "0",
+        "detailPrice": "50",
+        "thirdParty": "unknown",
+        "renewal": "no",
+        "checked": false
+      },
+      "action": {
+        "status": "completed",
+        "buildStatus": "success",
+        "exitCode": 0,
+        "artifact": "demo-output.zip（虚构）",
+        "notes": "演示：构建已完成，不能据此推断积分到账。"
+      },
+      "credit": {
+        "status": "pending",
+        "points": null,
+        "date": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "demo-expired",
+      "demo": true,
+      "caseName": "虚构案例 Beta",
+      "taskName": "实践记录",
+      "objectKey": "demo-beta",
+      "periodType": "daily",
+      "periodValue": "2026-12-07",
+      "startAt": "2026-12-07T08:40:00.000Z",
+      "durationMinutes": 180,
+      "fees": {
+        "listPrice": "0",
+        "detailPrice": "0",
+        "thirdParty": "free",
+        "renewal": "no",
+        "checked": true
+      },
+      "action": {
+        "status": "completed",
+        "buildStatus": "not_started",
+        "exitCode": null,
+        "artifact": "",
+        "notes": "演示：环境已到期，历史证据仍保存在本地。"
+      },
+      "credit": {
+        "status": "credited",
+        "points": 10,
+        "date": "2026-12-07",
+        "note": "虚构明细 +10，仅供功能演示，不计入真实汇总。"
+      }
+    }
+  ]
+}
