@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500">
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#8ba39c"/></marker></defs>
+  <rect width="1200" height="500" rx="24" fill="#f3f7f5"/>
+  <g font-family="Microsoft YaHei,Segoe UI,sans-serif" fill="#19372e">
+    <text x="55" y="61" font-size="28" font-weight="700">实践小账本 · 本地数据流</text>
+    <text x="55" y="92" font-size="16" fill="#6d857b">手动观察 → 结构化验证 → 本地记录 → 匿名报告</text>
+    <g stroke="#d4e4da" fill="#fff" stroke-width="2">
+      <rect x="55" y="146" width="230" height="211" rx="16"/>
+      <rect x="340" y="146" width="230" height="211" rx="16"/>
+      <rect x="625" y="146" width="230" height="211" rx="16"/>
+      <rect x="910" y="146" width="230" height="211" rx="16"/>
+    </g>
+    <g font-size="20" font-weight="700">
+      <text x="80" y="188">人工录入</text><text x="365" y="188">独立核心</text><text x="650" y="188">本地存储</text><text x="935" y="188">匿名导出</text>
+    </g>
+    <g font-size="16" fill="#637b70">
+      <text x="80" y="226">费用与环境时间</text><text x="80" y="261">动作 / 构建证据</text><text x="80" y="296">平台积分明细</text><text x="80" y="331">表单与虚构演示</text>
+      <text x="365" y="226">字段与日期校验</text><text x="365" y="261">任务 / 周期 / 对象去重</text><text x="365" y="296">绝对到期与费用状态</text><text x="365" y="331">积分按实际入账日汇总</text>
+      <text x="650" y="226">浏览器 localStorage</text><text x="650" y="261">明确提示保存失败</text><text x="650" y="296">证据状态分别保留</text><text x="650" y="331">不上传、不连接账号</text>
+      <text x="935" y="226">固定结构 Markdown</text><text x="935" y="261">删除名称与自由文本</text><text x="935" y="296">演示项继续标记</text><text x="935" y="331">分享前人工再检查</text>
+    </g>
+    <g fill="none" stroke="#8ba39c" stroke-width="2" marker-end="url(#arrow)"><path d="M285 251H328"/><path d="M570 251H613"/><path d="M855 251H898"/></g>
+    <rect x="55" y="395" width="1085" height="52" rx="12" fill="#e3f0e8"/>
+    <text x="80" y="428" font-size="17" fill="#44725c">数据边界：无平台登录、无外部 API、无遥测；使用者不要录入账户、凭据或带签名链接。</text>
+  </g>
+</svg>
